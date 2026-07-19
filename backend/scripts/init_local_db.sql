@@ -1,0 +1,4 @@
+-- Hinweis: bevorzugt scripts/setup_db.ps1 verwenden.
+-- Manuell (als Superuser):
+--   CREATE USER verwaltung WITH PASSWORD 'verwaltung';
+--   CREATE DATABASE verwaltung_dev OWNER verwaltung;
