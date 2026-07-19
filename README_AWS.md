@@ -310,31 +310,36 @@ Browser öffnen: `https://xxxx.cloudfront.net` – Projekte anlegen/lesen testen
 
 ---
 
-## 7. Hilfsskripte (Übertragen + Setup auf EC2)
+## 7. Hilfsskripte (Übertragen + Setup + Update auf EC2)
 
 | Skript | Wo | Zweck |
 |---|---|---|
-| [`scripts/deploy_to_aws.ps1`](scripts/deploy_to_aws.ps1) | lokal (PowerShell) | Frontend bauen, `backend/` + `frontend/dist` + Setup-Skript per SCP |
-| [`scripts/setup_on_aws.sh`](scripts/setup_on_aws.sh) | EC2 (Bash) | venv, Dependencies, Migration, uvicorn (API + UI auf Port 8000) |
+| [`scripts/deploy_to_aws.ps1`](scripts/deploy_to_aws.ps1) | lokal | Erstes Hochladen (Frontend-Build, `backend/`, `frontend/dist`) |
+| [`scripts/deploy_on_aws.sh`](scripts/deploy_on_aws.sh) | EC2 | Erstes Setup: venv, pip, Migration, uvicorn |
+| [`scripts/update_to_aws.ps1`](scripts/update_to_aws.ps1) | lokal | Update hochladen + remote `update_on_aws.sh` ausführen |
+| [`scripts/update_on_aws.sh`](scripts/update_on_aws.sh) | EC2 | pip, Migration, App neu starten (`.env.production` bleibt) |
 
-Frontend und API laufen auf derselben EC2 unter Port **8000** (FastAPI liefert `frontend/dist` aus).
+Frontend und API laufen auf derselben EC2 unter Port **8000**.
 
-### 1. Lokal übertragen
+Schlüssel-Default: `$env:USERPROFILE\.ssh\meinschluessel.pem`
+
+### 1. Erste Übertragung
 
 ```powershell
-.\scripts\deploy_to_aws.ps1 -HostName 18.184.x.x -KeyPath C:\keys\verwaltung.pem
+.\scripts\deploy_to_aws.ps1 -HostName 18.184.x.x
 # Ubuntu: zusätzlich -UserName ubuntu
 ```
 
-Das Skript baut das Frontend mit leerem `VITE_API_URL` (gleiche Origin) und kopiert `backend/` sowie `frontend/dist/`.
+### 2. Erstes Setup auf der EC2
 
-### 2. Auf der EC2 einrichten und starten
+```powershell
+ssh -i $env:USERPROFILE\.ssh\meinschluessel.pem ec2-user@18.184.x.x
+```
 
 ```bash
-ssh -i C:\keys\verwaltung.pem ec2-user@18.184.x.x
 cd ~/verwaltung
 nano backend/.env.production   # echte DATABASE_URL setzen
-./setup_on_aws.sh
+./deploy_on_aws.sh
 ```
 
 Beispiel `.env.production`:
@@ -347,11 +352,26 @@ MONGODB_DB=verwaltung_events
 CORS_ORIGINS=http://EC2_PUBLIC_IP:8000
 ```
 
-Prüfen (SG: Port 22 und 8000):
+### 3. Später aktualisieren
+
+Lokal (baut Frontend, kopiert Dateien, erhält `.env.production`, startet Update auf der EC2):
+
+```powershell
+.\scripts\update_to_aws.ps1 -HostName 18.184.x.x
+```
+
+Nur auf der EC2 (wenn Dateien schon da sind):
+
+```bash
+cd ~/verwaltung
+./update_on_aws.sh
+```
+
+### Prüfen
 
 - UI: `http://EC2_PUBLIC_IP:8000/`
 - Health: `http://EC2_PUBLIC_IP:8000/health`
 - Swagger: `http://EC2_PUBLIC_IP:8000/api/docs`
 
-Hinweis: `setup_on_aws.sh` startet uvicorn im Vordergrund (`Ctrl+C` beendet). Für Dauerbetrieb systemd wie in Abschnitt 2.5 nutzen.
+SG: Port 22 und 8000 freigeben. `deploy_on_aws.sh` läuft im Vordergrund; nach dem ersten Setup besser systemd (Abschnitt 2.5) oder Updates über `update_to_aws.ps1` (startet uvicorn im Hintergrund neu).
 

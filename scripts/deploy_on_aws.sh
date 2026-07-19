@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Auf der EC2: cd ~/verwaltung && ./setup_on_aws.sh
+# Auf der EC2: cd ~/verwaltung && ./deploy_on_aws.sh
 # Erwartet: backend/ und frontend/dist/ (vom deploy_to_aws.ps1)
 # Vorher backend/.env.production mit echter DATABASE_URL anlegen.
 
