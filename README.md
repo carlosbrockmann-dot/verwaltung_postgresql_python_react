@@ -48,12 +48,15 @@ verwaltung/
 ├── backend/          # FastAPI, Alembic, SQLAlchemy, pymongo
 ├── frontend/         # Vite SPA
 ├── docs/             # AWS-Nachweise / Screenshots
-└── README.md
+├── README.md
+└── README_AWS.md     # Manuelles Deployment nach AWS
 ```
 
 ---
 
 ## AWS RDS Dokumentation
+
+**Manuelles Deployment (RDS + EC2 + S3/CloudFront):** siehe [README_AWS.md](README_AWS.md).
 
 > **Hinweis:** Für den lokalen Pflichtpfad reicht PostgreSQL auf dem Rechner. RDS wird über `.env.production` angebunden. Ersetze Platzhalter und lege Nachweise (Screenshots) unter `docs/` ab.
 
@@ -249,6 +252,7 @@ Screenshots der RDS-Konsole und erfolgreicher API-Calls bitte unter `docs/` able
 
 - [x] Quellcode Backend/Frontend
 - [x] README (Architektur, AWS, Installation, Tests)
+- [x] [README_AWS.md](README_AWS.md) (manuelles AWS-Deployment)
 - [x] Alembic-Migrationen
 - [x] OpenAPI unter `/api/docs`
 - [ ] AWS-RDS-Screenshots in `docs/` (nach Provisionierung)
