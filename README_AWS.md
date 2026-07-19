@@ -4,6 +4,16 @@ Schritt-für-Schritt-Anleitung, die Anwendung **ohne CI/CD** nach AWS zu bringen
 
 Voraussetzungen: AWS-Konto, Region z. B. `eu-central-1`, Zugriff auf die AWS-Konsole.
 
+### Ports (Security Groups)
+
+| Dienst | Port | Wo freigeben | Quelle (Übung) |
+|---|---:|---|---|
+| PostgreSQL (RDS) | **5432** | Security Group der RDS-Instanz | deine IP + später SG der EC2 |
+| SSH | **22** | Security Group der EC2 | deine IP |
+| FastAPI / UI (uvicorn) | **8000** | Security Group der EC2 | `0.0.0.0/0` (Übung) oder nur deine IP |
+
+**5432** ist der Standard-Port von PostgreSQL – den bei RDS und in der `DATABASE_URL` so belassen. Nicht ändern, außer du konfigurierst in RDS bewusst einen anderen Port (unüblich).
+
 ---
 
 ## Übersicht der Zielarchitektur
